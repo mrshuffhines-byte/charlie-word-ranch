@@ -1,0 +1,661 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-title" content="Word Ranch"><style>:root{box-sizing:border-box}body{margin:0;padding:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Charlie's Word Ranch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;600;700&display=swap">
+<style>
+/* Layout: one centered column; a big word card is the hero. Kid world colors set per theme, light by design. */
+:root{--bg:#fdf3e3;--ink:#3b2a1f;--accent:#8b4a2b;--accent2:#c9781a;--card:#fffaf0;--soft:#f6e2c4;--good:#2f9e44;--goodbg:#e6f9ea;--bad:#e03131;--badbg:#ffe3e3;--white:#ffffff;--gold:#ffe066;--goldline:#f2b705;--font-ui:Fredoka,"Avenir Next",system-ui,sans-serif;--font-word:Andika,"Comic Sans MS","Trebuchet MS",sans-serif;color-scheme:light}
+body[data-theme=gym]{--bg:#fdeefa;--ink:#3d1835;--accent:#b0307a;--accent2:#7a4fd6;--card:#ffffff;--soft:#f7d3ec;}
+body[data-theme=art]{--bg:#eaf8f4;--ink:#123c36;--accent:#1f8a7a;--accent2:#c98a10;--card:#ffffff;--soft:#cdeee6;}
+body[data-theme=fashion]{--bg:#fff0f4;--ink:#33141f;--accent:#d6336c;--accent2:#9c36b5;--card:#ffffff;--soft:#ffd6e3;}
+*{box-sizing:border-box}
+body{font-family:var(--font-ui);background:var(--bg);color:var(--ink);transition:background .4s,color .4s;font-size:16px}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+button:focus-visible{outline:4px solid var(--accent2);outline-offset:3px}
+.app{max-width:780px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(24px,5vw,36px);color:var(--accent);text-wrap:balance}
+.themes{display:flex;gap:6px}
+.themes button{font-size:26px;width:50px;height:50px;border-radius:14px;background:var(--card);border:3px solid transparent;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.themes button.on{border-color:var(--accent);transform:scale(1.08)}
+.panel{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 4px 0 rgba(0,0,0,.07);margin-bottom:16px}
+.panel h2{margin:0 0 10px;font-size:22px}
+.hint{opacity:.75;font-size:15px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--soft);color:var(--ink);padding:10px 14px;border-radius:999px;font-size:17px;font-weight:600;border:3px solid transparent}
+.chip.on{background:var(--accent);color:var(--white)}
+.chip.special{border-color:var(--accent2)}
+.big{display:block;width:100%;font-size:clamp(24px,6vw,34px);font-weight:700;padding:18px;border-radius:20px;background:var(--accent);color:var(--white);box-shadow:0 6px 0 rgba(0,0,0,.18);margin:6px 0 16px}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.big.alt{background:var(--accent2)}
+.big.plain{background:var(--card);color:var(--ink)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px;margin-top:10px}
+.cell{font-family:var(--font-word);font-size:15px;text-align:center;padding:8px 2px 6px;border-radius:9px;background:var(--white);border:2px solid var(--soft);position:relative}
+.cell.learning{background:var(--soft)}
+.cell.mastered{background:var(--gold);border-color:var(--goldline);font-weight:700}
+.cell small{position:absolute;top:1px;left:4px;font-size:9px;opacity:.5;font-family:var(--font-ui)}
+.stickers{display:flex;flex-wrap:wrap;gap:6px;font-size:32px}
+.stickers span{width:48px;height:48px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.stickers span.locked{opacity:.35;font-size:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toggle{background:var(--soft);padding:8px 12px;border-radius:12px;font-size:15px}
+.toggle.on{background:var(--accent2);color:var(--white)}
+.link{background:none;opacity:.7;text-decoration:underline;font-size:14px}
+.link.armed{opacity:1;color:var(--bad);font-weight:700}
+.topbar{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.homebtn{font-size:22px;background:var(--card);border-radius:12px;padding:6px 10px}
+.track{position:relative;height:56px;background:var(--card);border-radius:999px;margin-bottom:14px;border:3px dashed var(--soft)}
+.runner{position:absolute;top:50%;left:6px;font-size:38px;transform:translateY(-50%);transition:left .7s cubic-bezier(.3,1.4,.6,1)}
+body[data-theme=ranch] .runner span{display:inline-block;transform:scaleX(-1)}
+.goal{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:34px}
+.card{background:var(--card);border:6px solid var(--soft);border-radius:30px;padding:22px 16px 26px;text-align:center;transition:background .25s,border-color .25s}
+.prompt{font-size:22px;font-weight:600;opacity:.8}
+.word{font-family:var(--font-word);font-weight:700;font-size:clamp(78px,22vw,160px);line-height:1.1;margin:10px 0 6px;letter-spacing:1px;overflow-wrap:anywhere}
+.status{font-size:22px;font-weight:700;min-height:32px}
+.heard{font-size:16px;opacity:.7;min-height:22px}
+.card.good{background:var(--goodbg);border-color:var(--good);animation:pop .45s}
+.card.good .status{color:var(--good)}
+.card.bad{background:var(--badbg);border-color:var(--bad);animation:shake .5s}
+.card.bad .status{color:var(--bad)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px auto 6px;width:min(340px,100%);font-size:26px;font-weight:700;padding:18px;border-radius:999px;background:var(--accent2);color:var(--white);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.mic.listening{background:var(--good);animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,158,68,.6)}100%{box-shadow:0 0 0 22px rgba(47,158,68,0)}}
+.next{margin:14px auto 0;font-size:22px;font-weight:700;padding:12px 26px;border-radius:999px;background:var(--accent);color:var(--white)}
+.nomic{font-size:16px;background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:14px}
+.grownup{margin-top:22px;padding:12px;border-radius:16px;background:rgba(0,0,0,.04)}
+.grownup p{margin:0 0 8px;font-size:13px;opacity:.7;text-align:center}
+.grownup .row{justify-content:center}
+.grownup button{font-size:16px;padding:10px 14px;border-radius:12px;background:var(--card);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.grownup.loud button{font-size:20px;padding:14px 18px}
+.flash{position:fixed;inset:0;background:var(--bad);opacity:0;pointer-events:none;z-index:50;display:grid;place-items:center;color:var(--white);font-size:clamp(60px,17vw,150px);font-weight:700;text-shadow:0 4px 0 rgba(0,0,0,.2)}
+.flash.on{animation:flash 1s}
+@keyframes flash{0%{opacity:0}10%{opacity:.9}30%{opacity:.15}45%{opacity:.9}75%{opacity:.15}100%{opacity:0}}
+.bit{position:fixed;top:-60px;pointer-events:none;z-index:40;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+.popup{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);background:var(--card);border:5px solid var(--accent2);border-radius:26px;padding:20px 30px;text-align:center;z-index:60;font-size:22px;font-weight:700;transition:transform .35s cubic-bezier(.3,1.5,.6,1)}
+.popup.on{transform:translate(-50%,-50%) scale(1)}
+.popup .s{font-size:80px;display:block}
+.popup img{display:block;width:180px;height:180px;object-fit:contain;margin:0 auto 6px}
+.popup .fact{display:block;font-size:16px;font-weight:600;opacity:.8;margin-top:4px}
+.herd{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.horse{background:var(--soft);border-radius:18px;padding:8px 6px 6px;text-align:center;font-weight:700;font-size:14px}
+.horse img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.horse.locked img{filter:brightness(0) opacity(.18)}
+.horse.locked span{opacity:.5}
+.done{text-align:center}
+.done .trophy{font-size:96px}
+.done h2{font-size:30px;margin:6px 0}
+.missed{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.missed button{font-family:var(--font-word);font-size:26px;font-weight:700;padding:8px 16px;border-radius:14px;background:var(--soft)}
+@media (prefers-reduced-motion:reduce){.bit,.card.good,.card.bad,.mic.listening{animation:none}.flash.on{animation-duration:.01s;opacity:0}.runner{transition:none}}
+</style>
+
+<div class="app">
+  <header>
+    <h1 id="title">Charlie's Word Ranch</h1>
+    <div class="themes" id="themes"></div>
+  </header>
+
+  <section id="home">
+    <div class="panel">
+      <h2>Hi Charlie! Pick your words.</h2>
+      <div class="chips" id="groups"></div>
+      <p class="hint">Each round has 10 cards. Tap more than one group to mix them.</p>
+    </div>
+    <button class="big" id="startBtn">Saddle up!</button>
+    <div class="panel">
+      <h2>My Herd <span id="herdCount" class="hint"></span></h2>
+      <div class="herd" id="herd"></div>
+      <p class="hint">Every 5 points brings home a horse from the ranch. Collect all 12!</p>
+    </div>
+    <div class="panel">
+      <h2>Bonus stickers <span id="stickerCount" class="hint"></span></h2>
+      <div class="stickers" id="stickers"></div>
+      <p class="hint">Once the whole herd is home, every 5 points earns a bonus sticker.</p>
+    </div>
+    <div class="panel">
+      <h2>My 100 words: <span id="masteredCount">0</span>/100 ⭐</h2>
+      <p class="hint">Gold means mastered: read right on the first try two rounds in a row. Tan means still practicing.</p>
+      <div class="board" id="board"></div>
+    </div>
+    <div class="panel">
+      <h2>Grown up settings</h2>
+      <div class="row">
+        <button class="toggle" id="soundToggle">🔊 Sounds</button>
+        <button class="toggle" id="micToggle">🎤 Keep listening between cards</button>
+        <button class="link" id="resetBtn">Reset all progress</button>
+      </div>
+      <p class="hint" id="micNote">Checking for the microphone…</p>
+      <button class="toggle" id="fixMicHome" hidden>🔧 Turn the mic back on</button>
+    </div>
+  </section>
+
+  <section id="play" hidden>
+    <div class="topbar">
+      <button class="homebtn" id="homeBtn" aria-label="Home">🏠</button>
+      <span id="counter">Card 1 of 10</span>
+      <span id="points">🥕 0</span>
+    </div>
+    <div class="track"><div class="runner" id="runner"><span id="runnerEmoji">🐎</span></div><div class="goal" id="goal">🏆</div></div>
+    <div class="card" id="card">
+      <div class="prompt">What word is this, Charlie?</div>
+      <div class="word" id="word">the</div>
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="heard" id="heard"></div>
+      <button class="mic" id="micBtn" hidden>🎤 Tap and say it</button>
+      <div class="nomic" id="noMic" hidden>Say the word out loud, then a grown up taps ✓ or ✗ below. (Listening works in Safari on iPhone and iPad, and in Chrome on a computer.)</div>
+      <button class="mic" id="fixMicBtn" hidden>🔧 Turn the mic back on</button>
+      <button class="next" id="nextBtn" hidden>Next card ➜</button>
+    </div>
+    <div class="grownup" id="grownup">
+      <p>Grown up buttons (keys: Y = right, N = wrong, Space = mic)</p>
+      <div class="row">
+        <button id="yesBtn">✓ She got it</button>
+        <button id="noBtn">✗ Not yet</button>
+        <button id="sayBtn">🔊 Read it to her</button>
+        <button id="skipBtn">Skip ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="done" hidden>
+    <div class="panel done">
+      <div class="trophy" id="doneEmoji">🏆</div>
+      <h2 id="doneTitle">You read 10 out of 10!</h2>
+      <p class="hint" id="doneCheer"></p>
+      <div id="missedWrap">
+        <p><b>Words to practice</b> (tap one to hear it)</p>
+        <div class="missed" id="missedList"></div>
+      </div>
+    </div>
+    <button class="big" id="againBtn">Play these again</button>
+    <button class="big alt" id="practiceBtn">Practice my tricky words</button>
+    <button class="big plain" id="backBtn">Pick new words</button>
+  </section>
+</div>
+
+<div class="flash" id="flash">✗ WRONG</div>
+<div class="popup" id="popup"><img id="popupImg" alt="" hidden><span class="s" id="popupSticker">🦄</span><span id="popupTitle">New sticker!</span><span class="fact" id="popupFact"></span></div>
+
+<script src="mic-shim.js"></script>
+<script>
+/* Fry's First 100 Words, in order from the sheet */
+const WORDS = ["the","of","and","a","to","in","is","you","that","it","he","was","for","on","are","as","with","his","they","I",
+"at","be","this","have","from","or","one","had","by","words","but","not","what","all","were","we","when","your","can","said",
+"there","use","an","each","which","she","do","how","their","if","will","up","other","about","out","many","then","them","these","so",
+"some","her","would","make","like","him","into","time","has","look","two","more","write","go","see","number","no","way","could","people",
+"my","than","first","water","been","called","who","am","its","now","find","long","down","day","did","get","come","made","may","part"];
+
+/* Spellings the speech engine may use for a word read correctly */
+const SOUNDS_LIKE = {
+  the:["thee","da","duh","tha","thuh"], of:["ov","uv"], and:["n"], a:["uh","ah","ay","eh"],
+  to:["two","too","2","tu"], two:["to","too","2","tu"], in:["inn"], is:["iz"], you:["u","ewe","yu"],
+  he:["hee"], was:["wuz"], for:["four","4","fore"], are:["r","our"], as:["az"], his:["hes","hiz"],
+  they:["thay"], i:["eye","aye"], be:["bee","b"], or:["oar","ore"], one:["won","1"], by:["buy","bye","bi"],
+  but:["butt"], not:["knot"], all:["awl"], we:["wee","oui"], your:["youre","yore"], said:["sed"],
+  there:["their","theyre"], their:["there","theyre"], use:["youse","ewes"], which:["witch"],
+  do:["dew","due","doo"], them:["em"], so:["sew","sow"], some:["sum"], would:["wood"], him:["hymn"],
+  time:["thyme"], more:["moore","mor"], write:["right","rite","wright"], see:["sea","c"], no:["know"],
+  way:["weigh","whey"], been:["bin","ben"], who:["hoo","whoo"], am:["m","em"], find:["fined"],
+  get:["git"], made:["maid"], may:["mae"]
+};
+
+const THEMES = {
+  ranch:{icon:"🐴",title:"Charlie's Word Ranch",runner:"🐎",goal:"🏆",point:"🥕",start:"Saddle up!",
+    cheers:["Giddy up, Charlie!","Blue ribbon read!","Your pony is so proud!","Yeehaw! You got it!","Gallop on!"],
+    confetti:["🐴","🐎","🥕","🌻","⭐","🍎"],stickers:["🐴","🐎","🦄","🥕","🍎","🌻","🏇","🎠","🐾","🌾"]},
+  gym:{icon:"🤸‍♀️",title:"Charlie's Word Gym",runner:"🤸‍♀️",goal:"🥇",point:"🏅",start:"Chalk up!",
+    cheers:["You stuck the landing!","Perfect 10!","Gold medal read!","Cartwheel worthy!","Flip, flip, hooray!"],
+    confetti:["🤸‍♀️","🥇","⭐","🎀","💫","🏅"],stickers:["🤸‍♀️","🥇","🏅","🎀","💫","🩰","🏆","🌟","🎖️","🧘‍♀️"]},
+  art:{icon:"🎨",title:"Charlie's Word Studio",runner:"🖌️",goal:"🖼️",point:"🖍️",start:"Grab your brushes!",
+    cheers:["Masterpiece!","Frame that one!","Color me impressed!","Beautiful work, artist!","You painted that perfectly!"],
+    confetti:["🎨","🖍️","🖌️","✏️","🌈","⭐"],stickers:["🎨","🖍️","🖌️","✏️","🌈","🖼️","🦋","🌸","✂️","🧁"]},
+  fashion:{icon:"👗",title:"Charlie's Word Runway",runner:"👠",goal:"👑",point:"💎",start:"Strike a pose!",
+    cheers:["Runway ready!","Fabulous, darling!","That word is in style!","Strike a pose!","Total superstar!"],
+    confetti:["👗","👠","👑","💎","🎀","✨"],stickers:["👗","👠","👑","💎","👛","🕶️","💄","👒","💍","🛍️"]}
+};
+const ALL_STICKERS = Object.values(THEMES).flatMap(t => t.stickers);
+
+/* The real Tribal Cowboy herd, drawn as stickers */
+const HERD = [
+  {id:"charliefjord", name:"Charlie the Fjord", fact:"This pony has your name!"},
+  {id:"monster", name:"Monster", fact:"Monster has one blue eye."},
+  {id:"masterchief", name:"Master Chief", fact:"Master Chief is a grey and white mini."},
+  {id:"reba", name:"Reba", fact:"Reba is the smallest mini in the herd."},
+  {id:"dolly", name:"Dolly", fact:"Dolly has a spiky mohawk mane!"},
+  {id:"minimus", name:"Minimus", fact:"Minimus is soft and fluffy."},
+  {id:"lainey", name:"Lainey", fact:"Lainey is Leia's mama."},
+  {id:"leia", name:"Leia", fact:"Leia is Lainey's baby foal."},
+  {id:"millie", name:"Millie", fact:"Millie is a Clydesdale. Belle is her mama."},
+  {id:"abby", name:"Abby", fact:"Abby is a Clydesdale. Jill is her mama."},
+  {id:"jill", name:"Jill", fact:"Jill is Abby's mama."},
+  {id:"belle", name:"Belle", fact:"Belle is Millie's mama."}
+];
+const herdSrc = id => `herd/${id}.webp`;
+
+/* Progress lives in this browser only */
+const KEY = "charlieWords.v1";
+function loadProg(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+let prog = Object.assign({theme:"ranch",stats:{},stickers:[],herd:[],aliases:{},points:0,sound:true,autoMic:true,groups:[0]}, loadProg());
+if (!Array.isArray(prog.herd)) prog.herd = [];
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch(e){} }
+
+const $ = id => document.getElementById(id);
+const norm = s => String(s||"").toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const stat = w => (prog.stats[w] = prog.stats[w] || {right:0,wrong:0,streak:0});
+const isMastered = w => (prog.stats[w]||{}).streak >= 2;
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const theme = () => THEMES[prog.theme] || THEMES.ranch;
+
+function matches(target, transcript){
+  const t = norm(target), said = norm(transcript);
+  if (!said) return false;
+  const ok = new Set([t, ...(SOUNDS_LIKE[t]||[]).map(norm), ...(prog.aliases[t]||[])]);
+  const tokens = said.split(" ");
+  return tokens.some(w => ok.has(w)) || ok.has(said) || ok.has(tokens.join(""));
+}
+
+/* ---------- platform voice in and voice out ---------- */
+const use = name => (window.claude && typeof window.claude.use === "function")
+  ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
+let dict = null, tts = null, ttsOff = false, micBlocked = false, micState = "idle", micChecked = false;
+let cardReadyAt = 0;
+
+use("dictation").then(d => {
+  dict = d; micChecked = true;
+  if (d){
+    d.onPartial(({text}) => {
+      if (!canHear() || !text) return;
+      $("heard").textContent = `Hearing: "${text}"`;
+      if (matches(target(), text)){ lastHeard = text; onCorrect(false); }
+    });
+    d.onFinal(({text}) => {
+      const t = (text||"").trim();
+      if (!canHear() || !t) return;
+      lastHeard = t;
+      if (matches(target(), t)) onCorrect(false); else onWrong();
+    });
+    d.onState(({state, reason}) => {
+      micState = state; drawMic();
+      if (state !== "idle") return;
+      const playing = round && !$("play").hidden;
+      if (reason === "not_granted"){ micBlocked = true; say("The mic is turned off for this page. Tap the 🔧 button to turn it back on."); }
+      else if (reason === "unavailable"){ dict = null; }
+      else if (!playing || reason === "stopped"){ /* the game stopped it on purpose */ }
+      else if (reason === "hidden"){ say("The mic paused when the screen changed. Tap the mic to keep going."); }
+      else if (reason === "viewer_stopped"){ say("Someone pressed Stop on the mic. Tap the mic to start again."); }
+      else if (reason === "rate_limited"){ say("Another Claude window is using the mic. Close it, then tap the mic."); }
+      else { say("The mic took a break. Tap the mic to start again."); }
+      drawMic(); renderMicNote();
+    });
+  }
+  drawMic(); renderMicNote();
+});
+use("tts").then(t => { tts = t; });
+
+/* A "no" to the mic sticks to this page until someone turns it back on in its Permissions menu */
+let perm = null;
+use("permissions").then(p => { perm = p; checkMicPermission(); });
+async function checkMicPermission(){
+  if (!perm) return;
+  try { micBlocked = (await perm.state("dictation")) === "denied"; } catch(e){}
+  drawMic(); renderMicNote();
+}
+function fixMic(){
+  if (!perm){ say("To turn the mic on: tap aA in the address bar, then Website Settings, set Microphone to Allow. Also check Settings, General, Keyboard, Enable Dictation. Then reload this page."); return; }
+  perm.manage().then(async () => {
+    await checkMicPermission();
+    say(micBlocked ? "The mic is still off. Turn dictation on in the Permissions menu." : "Mic is back! Tap the mic and say the word.");
+  }).catch(() => say("Open this page's Permissions menu at the top of the window and turn dictation on."));
+}
+
+const target = () => round ? round.deck[round.i] : "";
+const canHear = () => round && !resolved && !$("play").hidden && Date.now() > cardReadyAt;
+const say = msg => { $("status").textContent = msg; };
+
+/* start() must run right inside a click or key press */
+function startMic(){
+  if (!dict || micBlocked || dict.active()) return;
+  dict.start().catch(e => {
+    if (e.code === "not_granted"){ micBlocked = true; say("The mic is turned off for this page. Tap the 🔧 button to turn it back on."); }
+    else if (e.code === "unavailable"){ dict = null; }
+    else if (e.code === "rate_limited"){ say("Another Claude window is using the mic. Close it, then tap the mic."); }
+    else if (e.code === "dismissed"){ say("Tap the mic when you're ready!"); }
+    else if (e.code !== "stopped"){ say("Mic hiccup. Tap the mic to try again."); }
+    drawMic();
+  });
+}
+function stopMic(){ return dict && dict.active() ? dict.stop().catch(() => {}) : Promise.resolve(); }
+
+function drawMic(){
+  const usable = !!dict && !micBlocked;
+  $("micBtn").hidden = !usable || resolved;
+  $("noMic").hidden = usable || !micChecked;
+  $("noMic").textContent = micBlocked
+    ? "The mic is turned off for this page. Tap the button below to turn it back on, or say the word and a grown up taps ✓ or ✗."
+    : "This browser can't listen. Say the word out loud, then a grown up taps ✓ or ✗ below. (Listening works in Safari on iPhone and iPad, and in Chrome on a computer.)";
+  $("fixMicBtn").hidden = !(dict && micBlocked);
+  $("fixMicHome").hidden = !(dict && micBlocked);
+  $("grownup").classList.toggle("loud", !usable);
+  const on = micState === "listening" || micState === "starting";
+  $("micBtn").classList.toggle("listening", on);
+  $("micBtn").textContent = micState === "listening" ? "👂 Listening… (tap to stop)" : micState === "starting" ? "🎤 Getting ready…" : "🎤 Tap and say it";
+  if (on && canHear() && !$("status").textContent) say("Listening… 👂");
+}
+function renderMicNote(){
+  $("micNote").textContent = !dict
+    ? "This browser can't listen. On iPhone or iPad, open this page in Safari. On a computer, use Chrome. Until then, say the word and a grown up taps ✓ or ✗."
+    : micBlocked
+    ? "🚫 The mic is turned off for this page, so the game can't hear. Tap the button below to turn it back on."
+    : "✅ Mic ready. Tap the mic once and the game keeps listening card after card. The first time, tap Allow. On iPhone and iPad, Dictation must be on (Settings, General, Keyboard).";
+}
+
+/* ---------- sounds ---------- */
+let actx;
+function tone(freqs, type, len){
+  if (!prog.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f,i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i*len;
+      o.type = type; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.18, t0); g.gain.exponentialRampToValueAtTime(0.001, t0+len);
+      o.start(t0); o.stop(t0+len);
+    });
+  } catch(e){}
+}
+const ding = () => tone([660, 880, 1175], "sine", 0.12);
+const bonk = () => tone([200, 140], "triangle", 0.18);
+
+/* read a word out loud: Claude voice where offered, else the browser voice */
+async function speak(text){
+  if (ttsOff) return;
+  await stopMic();
+  if (tts){
+    tts.speak(text, {rate:0.8, language:"en"}).catch(e => {
+      if (e.code === "not_granted" || e.code === "unavailable") ttsOff = true;
+    });
+    return;
+  }
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.8; u.pitch = 1.1; u.lang = "en-US";
+  speechSynthesis.speak(u);
+}
+
+/* ---------- screens ---------- */
+function show(id){ ["home","play","done"].forEach(s => $(s).hidden = s !== id); window.scrollTo(0,0); }
+
+function applyTheme(){
+  const t = theme();
+  document.body.dataset.theme = prog.theme;
+  $("title").textContent = t.title;
+  $("startBtn").textContent = t.start;
+  $("runnerEmoji").textContent = t.runner;
+  $("goal").textContent = t.goal;
+  [...$("themes").children].forEach(b => b.classList.toggle("on", b.dataset.key === prog.theme));
+  if (round) $("points").textContent = `${t.point} ${round.correct}`;
+}
+
+function trickyWords(){ return WORDS.filter(w => (prog.stats[w]||{}).wrong > 0 && !isMastered(w)); }
+
+function renderHome(){
+  const g = $("groups"); g.innerHTML = "";
+  for (let i=0;i<10;i++){
+    const b = document.createElement("button");
+    b.className = "chip" + (prog.groups.includes(i) ? " on" : "");
+    const done = WORDS.slice(i*10,i*10+10).filter(isMastered).length;
+    b.textContent = `${i*10+1} to ${i*10+10}` + (done===10 ? " ⭐" : "");
+    b.onclick = () => {
+      prog.groups = prog.groups.includes(i) ? prog.groups.filter(x=>x!==i) : [...prog.groups, i];
+      if (!prog.groups.length) prog.groups = [i];
+      save(); renderHome();
+    };
+    g.appendChild(b);
+  }
+  const tricky = trickyWords();
+  if (tricky.length){
+    const b = document.createElement("button");
+    b.className = "chip special"; b.textContent = `🔁 Tricky words (${tricky.length})`;
+    b.onclick = () => startRound(tricky);
+    g.appendChild(b);
+  }
+  const s = document.createElement("button");
+  s.className = "chip special"; s.textContent = "🎲 Surprise me";
+  s.onclick = () => { const left = WORDS.filter(w => !isMastered(w)); startRound(left.length ? left : WORDS); };
+  g.appendChild(s);
+
+  const hd = $("herd"); hd.innerHTML = "";
+  HERD.forEach(h => {
+    const have = prog.herd.includes(h.id);
+    const card = document.createElement("div");
+    card.className = "horse" + (have ? "" : " locked");
+    const img = document.createElement("img");
+    img.src = herdSrc(h.id); img.alt = have ? h.name : "A horse still out in the pasture"; img.loading = "lazy";
+    const label = document.createElement("span");
+    label.textContent = have ? h.name : "???";
+    card.append(img, label);
+    hd.appendChild(card);
+  });
+  $("herdCount").textContent = `(${prog.herd.length} of ${HERD.length})`;
+
+  const st = $("stickers"); st.innerHTML = "";
+  ALL_STICKERS.forEach(e => {
+    const sp = document.createElement("span"), have = prog.stickers.includes(e);
+    sp.textContent = have ? e : "❔"; if (!have) sp.className = "locked";
+    st.appendChild(sp);
+  });
+  $("stickerCount").textContent = `(${prog.stickers.length} of ${ALL_STICKERS.length})`;
+
+  const bd = $("board"); bd.innerHTML = "";
+  WORDS.forEach((w,i) => {
+    const c = document.createElement("div"), s = prog.stats[w];
+    c.className = "cell" + (isMastered(w) ? " mastered" : (s && (s.right+s.wrong)) ? " learning" : "");
+    const n = document.createElement("small"); n.textContent = i+1;
+    c.append(n, w);
+    bd.appendChild(c);
+  });
+  $("masteredCount").textContent = WORDS.filter(isMastered).length;
+  $("soundToggle").classList.toggle("on", prog.sound);
+  $("micToggle").classList.toggle("on", prog.autoMic);
+  renderMicNote();
+}
+
+/* ---------- game ---------- */
+let round = null, tries = 0, resolved = false, lastHeard = "", nextTimer = null;
+
+function startRound(list){
+  if (!list.length) return;
+  const deck = shuffle(list).sort((a,b) => isMastered(a) - isMastered(b)).slice(0,10);
+  round = {deck: shuffle(deck), i: 0, correct: 0, missed: []};
+  show("play"); applyTheme(); showCard();
+  if (prog.autoMic) startMic();   // still inside the click that started the round
+}
+
+function showCard(){
+  clearTimeout(nextTimer);
+  const w = round.deck[round.i];
+  tries = 0; resolved = false; lastHeard = "";
+  cardReadyAt = Date.now() + 500;
+  $("word").textContent = w;
+  $("card").className = "card";
+  say(""); $("heard").textContent = "";
+  $("nextBtn").hidden = true;
+  $("counter").textContent = `Card ${round.i+1} of ${round.deck.length}`;
+  $("points").textContent = `${theme().point} ${round.correct}`;
+  $("runner").style.left = `calc(${round.i / round.deck.length} * (100% - 100px) + 6px)`;
+  drawMic();
+}
+
+function onCorrect(byGrownup){
+  if (resolved) return;
+  resolved = true;
+  if (!prog.autoMic) stopMic();
+  const w = target(), s = stat(w);
+  if (byGrownup && lastHeard && norm(lastHeard).split(" ").length <= 3){
+    const a = prog.aliases[norm(w)] = prog.aliases[norm(w)] || [];
+    if (!a.includes(norm(lastHeard))) a.push(norm(lastHeard));
+  }
+  s.right++; s.streak = tries === 0 ? s.streak + 1 : 0;
+  round.correct++; prog.points++;
+  const t = theme();
+  $("card").className = "card good";
+  say("✓ " + pick(t.cheers));
+  $("heard").textContent = "";
+  $("points").textContent = `${t.point} ${round.correct}`;
+  drawMic();
+  ding(); confetti(t.confetti, 16);
+  let wait = 1500;
+  if (prog.points % 5 === 0){ awardSticker(); wait = 3000; }
+  save();
+  nextTimer = setTimeout(next, wait);
+}
+
+function onWrong(){
+  if (resolved) return;
+  const w = target(), s = stat(w);
+  tries++; s.wrong++; s.streak = 0; save();
+  cardReadyAt = Date.now() + 1200;
+  const card = $("card"); card.className = "card"; void card.offsetWidth; card.className = "card bad";
+  const f = $("flash"); f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
+  bonk();
+  $("heard").textContent = lastHeard ? `I heard: "${lastHeard}"` : "";
+  if (tries >= 2){
+    resolved = true;
+    if (!round.missed.includes(w)) round.missed.push(w);
+    say(`Wrong. This word is "${w}". Say it with me!`);
+    $("nextBtn").hidden = false;
+    drawMic();
+    setTimeout(() => speak(`This word is, ${w}`), 900);
+  } else {
+    say("✗ Wrong! Try one more time.");
+  }
+}
+
+function skip(){
+  if (!round) return;
+  resolved = true;
+  const w = target();
+  if (!round.missed.includes(w)) round.missed.push(w);
+  next();
+}
+
+function next(){
+  clearTimeout(nextTimer);
+  round.i++;
+  if (round.i >= round.deck.length) finish(); else showCard();
+}
+
+function finish(){
+  stopMic(); save();
+  const n = round.deck.length, c = round.correct, t = theme();
+  show("done");
+  $("doneEmoji").textContent = c === n ? t.goal : c >= n*0.7 ? "🌟" : t.icon;
+  $("doneTitle").textContent = `You read ${c} out of ${n} words!`;
+  $("doneCheer").textContent = c === n ? `A perfect round! ${pick(t.cheers)}` :
+    c >= n*0.7 ? pick(t.cheers) : "Every round makes your brain stronger. Let's practice the tricky ones!";
+  const ml = $("missedList"); ml.innerHTML = "";
+  round.missed.forEach(w => { const b = document.createElement("button"); b.textContent = w; b.onclick = () => speak(w); ml.appendChild(b); });
+  $("missedWrap").hidden = !round.missed.length;
+  $("practiceBtn").hidden = !round.missed.length;
+  if (c >= n*0.7) confetti(t.confetti, 40);
+}
+
+function awardSticker(){
+  const t = theme();
+  const missingHorses = HERD.filter(h => !prog.herd.includes(h.id));
+  if (missingHorses.length){
+    // Charlie the Fjord comes home first, then the rest in a surprise order
+    const h = prog.herd.length === 0 ? HERD[0] : pick(missingHorses);
+    prog.herd.push(h.id);
+    $("popupImg").src = herdSrc(h.id); $("popupImg").alt = h.name; $("popupImg").hidden = false;
+    $("popupSticker").hidden = true;
+    $("popupTitle").textContent = `${h.name} joined your herd!`;
+    $("popupFact").textContent = h.fact;
+    $("popup").classList.add("on");
+    setTimeout(() => $("popup").classList.remove("on"), 2600);
+    return;
+  }
+  $("popupImg").hidden = true; $("popupSticker").hidden = false;
+  $("popupTitle").textContent = "New sticker!"; $("popupFact").textContent = "";
+  const fresh = t.stickers.filter(e => !prog.stickers.includes(e));
+  const anyFresh = ALL_STICKERS.filter(e => !prog.stickers.includes(e));
+  const s = fresh.length ? pick(fresh) : anyFresh.length ? pick(anyFresh) : pick(ALL_STICKERS);
+  if (!prog.stickers.includes(s)) prog.stickers.push(s);
+  $("popupSticker").textContent = s;
+  $("popup").classList.add("on");
+  setTimeout(() => $("popup").classList.remove("on"), 2200);
+}
+
+function confetti(set, count){
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i=0;i<count;i++){
+    const b = document.createElement("div");
+    b.className = "bit"; b.textContent = pick(set);
+    b.style.left = Math.random()*100 + "vw";
+    b.style.fontSize = (24 + Math.random()*28) + "px";
+    b.style.animationDuration = (1.6 + Math.random()*1.4) + "s";
+    b.style.animationDelay = (Math.random()*0.4) + "s";
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 3600);
+  }
+}
+
+/* ---------- wiring ---------- */
+Object.entries(THEMES).forEach(([key,t]) => {
+  const b = document.createElement("button");
+  b.textContent = t.icon; b.setAttribute("aria-label", t.title); b.dataset.key = key;
+  b.onclick = () => { prog.theme = key; save(); applyTheme(); };
+  $("themes").appendChild(b);
+});
+$("startBtn").onclick = () => startRound(prog.groups.flatMap(i => WORDS.slice(i*10, i*10+10)));
+$("micBtn").onclick = () => { if (dict && dict.active()) stopMic(); else startMic(); };
+$("fixMicBtn").onclick = fixMic;
+$("fixMicHome").onclick = fixMic;
+$("nextBtn").onclick = () => { if (prog.autoMic) startMic(); next(); };
+$("yesBtn").onclick = () => onCorrect(true);
+$("noBtn").onclick = () => { lastHeard = ""; onWrong(); };
+$("sayBtn").onclick = () => { if (round) { speak(target()); if (!resolved) say("Tap the mic when she's ready."); } };
+$("skipBtn").onclick = skip;
+$("homeBtn").onclick = () => { stopMic(); clearTimeout(nextTimer); round = null; renderHome(); show("home"); };
+$("againBtn").onclick = () => startRound(round.deck);
+$("practiceBtn").onclick = () => startRound(round.missed);
+$("backBtn").onclick = () => { round = null; renderHome(); show("home"); };
+$("soundToggle").onclick = () => { prog.sound = !prog.sound; save(); renderHome(); };
+$("micToggle").onclick = () => { prog.autoMic = !prog.autoMic; save(); renderHome(); };
+let resetArmed = null;
+$("resetBtn").onclick = () => {
+  const b = $("resetBtn");
+  if (!resetArmed){
+    b.textContent = "Tap again to erase Charlie's stars, herd, stickers and words";
+    b.classList.add("armed");
+    resetArmed = setTimeout(() => { resetArmed = null; b.textContent = "Reset all progress"; b.classList.remove("armed"); }, 4000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null;
+  prog = Object.assign(prog, {stats:{}, stickers:[], herd:[], aliases:{}, points:0}); save();
+  b.textContent = "Reset all progress"; b.classList.remove("armed");
+  renderHome();
+};
+document.addEventListener("keydown", e => {
+  if ($("play").hidden) return;
+  if (e.key === " " && e.target.tagName === "BUTTON") return;   // the focused button handles its own Space
+  if (e.key === "y" || e.key === "Y") onCorrect(true);
+  else if (e.key === "n" || e.key === "N"){ lastHeard = ""; onWrong(); }
+  else if (e.key === " "){
+    e.preventDefault();
+    if (resolved){ if (prog.autoMic) startMic(); next(); }
+    else if (dict && dict.active()) stopMic(); else startMic();
+  }
+});
+
+applyTheme(); renderHome();
+setTimeout(() => { micChecked = true; drawMic(); renderMicNote(); }, 1500);
+</script>
+
+</body></html>
